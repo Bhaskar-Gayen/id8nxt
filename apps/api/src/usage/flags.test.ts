@@ -1,0 +1,41 @@
+import { expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { detectFlags } from './flags';
+import { summarizeServices } from './metrics';
+import { normalizeRows } from './normalize';
+const raw = JSON.parse(
+  readFileSync(resolve(__dirname, '../../../../service-usage.json'), 'utf8'),
+);
+const { rows } = normalizeRows(raw);
+const range = { from: '2026-10-01', to: '2026-10-30' };
+it('flags only search and retains six baseline days for web-gateway', () => {
+  const summaries = summarizeServices(rows, range);
+  const flags = detectFlags(summaries);
+  expect(flags).toHaveLength(1);
+  expect(flags[0]).toMatchObject({ service: 'search', severity: 'critical' });
+  const search = summaries.find((s) => s.service === 'search');
+  expect(search?.baseline.dates).toEqual({
+    from: '2026-10-17',
+    to: '2026-10-23',
+  });
+  expect(search?.current.dates).toEqual({
+    from: '2026-10-24',
+    to: '2026-10-30',
+  });
+  expect(search?.baseline.errorRate).toBeCloseTo(0.008405, 6);
+  expect(search?.current.errorRate).toBeCloseTo(0.02695, 5);
+  expect(search?.baseline.p95Ms).toBeCloseTo(336, 0);
+  expect(search?.current.p95Ms).toBeCloseTo(1105, 0);
+  expect(
+    summaries.find((s) => s.service === 'web-gateway')?.baseline.validDays,
+  ).toBe(6);
+});
+it('reports insufficient data for a four-day window', () => {
+  const summaries = summarizeServices(rows, { ...range, from: '2026-10-27' }, [
+    'search',
+  ]);
+  expect(summaries[0].current.validDays).toBe(4);
+  expect(summaries[0].status).toBe('insufficient_data');
+  expect(detectFlags(summaries)).toEqual([]);
+});
