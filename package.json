@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
-    "test": "pnpm --filter @usage/api test",
+    "test": "pnpm -r run test",
     "start": "pnpm --filter @usage/api start",
     "format": "prettier --write ."
   },
