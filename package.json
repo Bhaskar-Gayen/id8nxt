@@ -2,9 +2,13 @@
   "name": "service-usage-dashboard",
   "private": true,
   "packageManager": "pnpm@11.7.0",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "ci": "pnpm install --frozen-lockfile && pnpm test && pnpm build",
     "dev": "pnpm -r --parallel run dev",
-    "build": "pnpm -r run build",
+    "build": "pnpm --filter @usage/web build && pnpm --filter @usage/api build",
     "test": "pnpm -r run test",
     "start": "pnpm --filter @usage/api start",
     "format": "prettier --write ."
