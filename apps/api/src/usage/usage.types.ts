@@ -1,5 +1,7 @@
 import type { CANONICAL_SERVICES } from './usage.constants';
+
 export type Service = (typeof CANONICAL_SERVICES)[number];
+
 export type RawUsageRow = Partial<
   Record<
     | 'date'
@@ -12,6 +14,7 @@ export type RawUsageRow = Partial<
     unknown
   >
 >;
+
 export interface UsageRow {
   date: string;
   service: Service;
@@ -21,6 +24,7 @@ export interface UsageRow {
   p95Ms: number | null;
   costUsd: number | null;
 }
+
 export interface DataIssue {
   date: string | null;
   service: string | null;
@@ -29,6 +33,7 @@ export interface DataIssue {
     | 'invalid_row'
     | 'unknown_service'
     | 'duplicate'
+    | 'conflict'
     | 'name_variant'
     | 'missing_value'
     | 'invalid_value'
@@ -36,10 +41,12 @@ export interface DataIssue {
   action: string;
   reason: string;
 }
+
 export interface DateRange {
   from: string;
   to: string;
 }
+
 export interface WindowMetrics {
   dates: DateRange;
   requests: number;
@@ -51,22 +58,32 @@ export interface WindowMetrics {
   p95Days: number;
   costDays: number;
 }
+
 export interface Change {
   ratio: number | null;
   delta: number | null;
 }
+
 export interface Comparison {
   current: WindowMetrics;
   baseline: WindowMetrics;
   changes: Record<'errorRate' | 'p95Ms' | 'costUsd', Change>;
 }
+
 export interface ServiceSummary extends Comparison {
   service: Service;
   status: 'normal' | 'flagged' | 'insufficient_data';
 }
+
 export interface Flag {
   service: Service;
   severity: 'critical' | 'warning';
   failedRequests: number;
   sentence: string;
+}
+
+export interface WindowAssessment {
+  status: ServiceSummary['status'];
+  errors: boolean;
+  latency: boolean;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { loadSnapshot } from './test-data';
 import { normalizeRows } from './normalize';
+
 const fixture = {
   date: '2026-10-01',
   service: 'search',
@@ -11,14 +11,10 @@ const fixture = {
   p95_ms: 20,
   cost_usd: 2,
 };
+
 describe('normalizeRows', () => {
   it('audits exactly six issues in the supplied snapshot', () => {
-    const raw = JSON.parse(
-      readFileSync(
-        resolve(__dirname, '../../../../service-usage.json'),
-        'utf8',
-      ),
-    );
+    const raw = loadSnapshot();
     const { rows, issues } = normalizeRows(raw);
     expect(rows).toHaveLength(239);
     expect(
@@ -86,4 +82,10 @@ describe('normalizeRows', () => {
       'quarantined',
     );
   });
+});
+
+it('keeps only the first of two conflicting service-day observations', () => {
+  const result = normalizeRows([fixture, { ...fixture, requests: 100 }]);
+  expect(result.rows.map((row) => row.requests)).toEqual([10]);
+  expect(result.issues[0].kind).toBe('conflict');
 });

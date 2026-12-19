@@ -4,14 +4,24 @@ import {
   MIN_VALID_DAYS,
   P95_RATIO,
 } from './usage.constants';
-import type { Comparison, ServiceSummary, Flag } from './usage.types';
-export function assessWindow({ current, baseline, changes }: Comparison) {
+import type {
+  Comparison,
+  ServiceSummary,
+  Flag,
+  WindowAssessment,
+} from './usage.types';
+
+export function assessWindow({
+  current,
+  baseline,
+  changes,
+}: Comparison): WindowAssessment {
   if (Math.min(current.validDays, baseline.validDays) < MIN_VALID_DAYS)
     return {
       status: 'insufficient_data',
       errors: false,
       latency: false,
-    } as const;
+    };
   const errors =
     (changes.errorRate.ratio ?? 0) >= ERROR_RATE_RATIO &&
     (changes.errorRate.delta ?? 0) * 100 >= ERROR_RATE_MIN_DELTA_PP;
@@ -22,11 +32,13 @@ export function assessWindow({ current, baseline, changes }: Comparison) {
     status: errors || latency ? 'flagged' : 'normal',
     errors,
     latency,
-  } as const;
+  };
 }
+
 function percent(value: number | null) {
   return value === null ? 'unavailable' : (value * 100).toFixed(2) + '%';
 }
+
 export function detectFlags(summaries: readonly ServiceSummary[]): Flag[] {
   const flags: Flag[] = [];
   for (const summary of summaries) {
@@ -40,7 +52,7 @@ export function detectFlags(summaries: readonly ServiceSummary[]): Flag[] {
       );
     if (latency)
       details.push(
-        `p95 ${baseline.p95Ms?.toFixed(0)} → ${current.p95Ms?.toFixed(0)} ms`,
+        `p95 ${baseline.p95Ms?.toLocaleString('en-US', { maximumFractionDigits: 0 })} → ${current.p95Ms?.toLocaleString('en-US', { maximumFractionDigits: 0 })} ms (${summary.changes.p95Ms.ratio?.toFixed(1)}×)`,
       );
     flags.push({
       service,

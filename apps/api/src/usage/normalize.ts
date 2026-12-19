@@ -21,23 +21,33 @@ function requiredFieldError(raw: RawUsageRow): keyof RawUsageRow | null {
     return 'errors';
   return null;
 }
-function readRow(value: unknown, issues: DataIssue[]) {
+
+type ValidRawRow = RawUsageRow & {
+  date: string;
+  service: string;
+  region: string;
+  requests: number;
+  errors: number;
+};
+
+function isValidRawRow(
+  raw: RawUsageRow,
+  failingField = requiredFieldError(raw),
+): raw is ValidRawRow {
+  return failingField === null;
+}
+
+function readRow(
+  value: unknown,
+  issues: DataIssue[],
+): { row: UsageRow; name: string } | undefined {
   const raw: RawUsageRow =
     typeof value === 'object' && value !== null ? value : {};
-  const date = typeof raw.date === 'string' ? raw.date : null;
-  const name = typeof raw.service === 'string' ? raw.service : null;
   const field = requiredFieldError(raw);
-  if (
-    field ||
-    date === null ||
-    name === null ||
-    typeof raw.requests !== 'number' ||
-    typeof raw.errors !== 'number' ||
-    typeof raw.region !== 'string'
-  ) {
+  if (!isValidRawRow(raw, field)) {
     issues.push({
-      date,
-      service: name,
+      date: typeof raw.date === 'string' ? raw.date : null,
+      service: typeof raw.service === 'string' ? raw.service : null,
       field: field ?? 'row',
       kind: 'invalid_row',
       action: 'excluded',
@@ -45,6 +55,7 @@ function readRow(value: unknown, issues: DataIssue[]) {
     });
     return;
   }
+  const { date, service: name } = raw;
   const service = CANONICAL_SERVICES.find(
     (s) => s === name.trim().toLowerCase(),
   );
@@ -104,6 +115,7 @@ function noteMissingFields(row: UsageRow, issues: DataIssue[]) {
       reason: 'Reported cost must be finite and non-negative.',
     });
 }
+
 function noteGaps(rows: UsageRow[], issues: DataIssue[]) {
   if (!rows.length) return;
   const seen = new Set(rows.map((r) => r.date + '/' + r.service));
@@ -123,7 +135,11 @@ function noteGaps(rows: UsageRow[], issues: DataIssue[]) {
     if (date === end) break;
   }
 }
-export function normalizeRows(raw: readonly unknown[]) {
+
+export function normalizeRows(raw: readonly unknown[]): {
+  rows: UsageRow[];
+  issues: DataIssue[];
+} {
   const issues: DataIssue[] = [];
   const candidates = raw
     .map((value) => readRow(value, issues))
@@ -139,9 +155,7 @@ export function normalizeRows(raw: readonly unknown[]) {
     if (name !== service) {
       const collision = canonical.has(date + '/' + service);
       const reason = collision
-        ? service === 'payments-api' && date === '2026-10-19'
-          ? 'name variant collides with canonical row; values resemble web-gateway, identity unconfirmed'
-          : 'name variant collides with canonical row'
+        ? 'Name variant collides with a canonical row for the same service-day; excluded pending source correction.'
         : 'Matched canonical name after trimming and lowercasing.';
       issues.push({
         date,
@@ -153,15 +167,19 @@ export function normalizeRows(raw: readonly unknown[]) {
       });
       if (collision) continue;
     }
-    const key = JSON.stringify(row);
-    if (kept.has(key)) {
+    const key = date + '/' + service;
+    const previous = kept.get(key);
+    if (previous) {
+      const identical = JSON.stringify(previous) === JSON.stringify(row);
       issues.push({
         date,
         service,
         field: 'row',
-        kind: 'duplicate',
+        kind: identical ? 'duplicate' : 'conflict',
         action: 'excluded',
-        reason: 'All normalized fields match a kept row.',
+        reason: identical
+          ? 'All normalized fields match a kept row.'
+          : 'Conflicting values for the same service-day; first record kept.',
       });
       continue;
     }

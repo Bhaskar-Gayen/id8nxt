@@ -1,28 +1,25 @@
-import { CANONICAL_SERVICES, WINDOW_DAYS } from './usage.constants';
+import { WINDOW_DAYS } from './usage.constants';
 import { shiftDate } from './dates';
-import { assessWindow } from './flags';
 import type {
   DateRange,
   UsageRow,
   WindowMetrics,
   Comparison,
-  ServiceSummary,
   Change,
-  Service,
 } from './usage.types';
 
 export function windowMetrics(
   rows: readonly UsageRow[],
   dates: DateRange,
 ): WindowMetrics {
-  const days = new Set<string>(),
-    latencyDays = new Set<string>(),
-    spendDays = new Set<string>();
-  let requests = 0,
-    errors = 0,
-    weightedLatency = 0,
-    latencyRequests = 0,
-    spend = 0;
+  const days = new Set<string>();
+  const latencyDays = new Set<string>();
+  const spendDays = new Set<string>();
+  let requests = 0;
+  let errors = 0;
+  let weightedLatency = 0;
+  let latencyRequests = 0;
+  let spend = 0;
   for (const row of rows) {
     if (row.date < dates.from || row.date > dates.to) continue;
     days.add(row.date);
@@ -50,11 +47,13 @@ export function windowMetrics(
     costDays: spendDays.size,
   };
 }
+
 function change(current: number | null, baseline: number | null): Change {
   if (current === null || baseline === null || baseline === 0)
     return { ratio: null, delta: null };
   return { ratio: current / baseline, delta: current - baseline };
 }
+
 export function compareWindows(
   rows: readonly UsageRow[],
   range: DateRange,
@@ -75,17 +74,4 @@ export function compareWindows(
       costUsd: change(current.costUsd, baseline.costUsd),
     },
   };
-}
-export function summarizeServices(
-  rows: readonly UsageRow[],
-  range: DateRange,
-  services: readonly Service[] = CANONICAL_SERVICES,
-): ServiceSummary[] {
-  return services.map((service) => {
-    const comparison = compareWindows(
-      rows.filter((r) => r.service === service),
-      range,
-    );
-    return { service, ...comparison, status: assessWindow(comparison).status };
-  });
 }

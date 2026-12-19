@@ -6,6 +6,7 @@ export function isIsoDate(value: unknown): value is string {
     Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value
   );
 }
+
 export function shiftDate(day: string, offset: number): string {
   const date = new Date(day);
   date.setUTCDate(date.getUTCDate() + offset);

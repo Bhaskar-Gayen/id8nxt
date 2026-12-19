@@ -1,14 +1,15 @@
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { loadSnapshot } from './test-data';
 import { detectFlags } from './flags';
-import { summarizeServices } from './metrics';
+import { summarizeServices } from './summary';
 import { normalizeRows } from './normalize';
-const raw = JSON.parse(
-  readFileSync(resolve(__dirname, '../../../../service-usage.json'), 'utf8'),
-);
+
+const raw = loadSnapshot();
+
 const { rows } = normalizeRows(raw);
+
 const range = { from: '2026-10-01', to: '2026-10-30' };
+
 it('flags only search and retains six baseline days for web-gateway', () => {
   const summaries = summarizeServices(rows, range);
   const flags = detectFlags(summaries);
@@ -31,6 +32,7 @@ it('flags only search and retains six baseline days for web-gateway', () => {
     summaries.find((s) => s.service === 'web-gateway')?.baseline.validDays,
   ).toBe(6);
 });
+
 it('reports insufficient data for a four-day window', () => {
   const summaries = summarizeServices(rows, { ...range, from: '2026-10-27' }, [
     'search',

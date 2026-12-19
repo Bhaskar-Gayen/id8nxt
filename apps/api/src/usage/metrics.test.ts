@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { UsageRow } from './usage.types';
 import { windowMetrics, compareWindows } from './metrics';
+
 const row: UsageRow = {
   date: '2026-10-01',
   service: 'search',
@@ -10,7 +11,9 @@ const row: UsageRow = {
   p95Ms: 200,
   costUsd: 5,
 };
+
 const dates = { from: '2026-10-01', to: '2026-10-03' };
+
 it('weights by requests and reports missing metric coverage independently', () => {
   const rows = [
     row,
@@ -37,6 +40,7 @@ it('weights by requests and reports missing metric coverage independently', () =
     costUsd: null,
   });
 });
+
 it('uses earlier observations for baseline and leaves unavailable changes null', () => {
   const result = compareWindows([row], {
     from: '2026-10-02',
