@@ -1,7 +1,7 @@
 {
   "name": "service-usage-dashboard",
   "private": true,
-  "packageManager": "pnpm@11.7.0",
+  "packageManager": "pnpm@10.33.4",
   "engines": {
     "node": ">=20"
   },
