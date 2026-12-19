@@ -87,3 +87,19 @@ export interface WindowAssessment {
   errors: boolean;
   latency: boolean;
 }
+
+export interface UsageQuery extends DateRange {
+  service: Service | null;
+}
+
+export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
+
+export interface UsageReport {
+  query: UsageQuery;
+  available: DateRange & { services: Service[] };
+  headline: Comparison;
+  services: ServiceSummary[];
+  flags: Flag[];
+  daily: Array<Omit<UsageRow, 'region'> & { errorRate: number }>;
+  issues: DataIssue[];
+}

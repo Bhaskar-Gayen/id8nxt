@@ -7,6 +7,10 @@ export class HealthController {
 
   @Get()
   health() {
-    return { ok: true, rows: this.usage.rowCount };
+    return {
+      ok: true,
+      rows: this.usage.rowCount,
+      issues: this.usage.issues.length,
+    };
   }
 }
