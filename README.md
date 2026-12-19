@@ -4,7 +4,7 @@ A morning dashboard for an operations lead monitoring eight services. Open it to
 
 ## Run it
 
-Use Node 20.19+ on the Node 20 line, or Node 22.13+ (verified on Node 24). Enable the pinned pnpm with `corepack enable`. Install Corepack first if your Node distribution omits it.
+Requires Node 20.19+ (tested on Node 24) and pnpm via `corepack enable`.
 
 ```sh
 pnpm install && pnpm dev
@@ -52,7 +52,7 @@ apps/web/src/components/           Filters, metrics, trends and data notes
 
 ## Tests
 
-`pnpm test` checks the six real snapshot issues, malformed and conflicting records, weighting and coverage, alert rules, invalid queries, report assembly and display formatting. `pnpm ci` also verifies the frozen dependency install and both production builds.
+`pnpm test` checks the six real snapshot issues, malformed and conflicting records, weighting and coverage, alert rules, invalid queries, report assembly and display formatting. `pnpm verify` also verifies the frozen dependency install and both production builds.
 
 ## How I used Codex
 

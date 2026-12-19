@@ -3,10 +3,10 @@
   "private": true,
   "packageManager": "pnpm@10.33.4",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
-    "ci": "pnpm install --frozen-lockfile && pnpm test && pnpm build",
+    "verify": "pnpm install --frozen-lockfile && pnpm test && pnpm build",
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm --filter @usage/web build && pnpm --filter @usage/api build",
     "test": "pnpm -r run test",
