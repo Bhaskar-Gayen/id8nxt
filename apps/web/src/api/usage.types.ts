@@ -87,6 +87,7 @@ export interface Flag {
   service: Service;
   severity: 'critical' | 'warning';
   failedRequests: number;
+  details: string[];
   sentence: string;
 }
 

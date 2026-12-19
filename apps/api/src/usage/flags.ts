@@ -58,6 +58,7 @@ export function detectFlags(summaries: readonly ServiceSummary[]): Flag[] {
       service,
       severity: errors && latency ? 'critical' : 'warning',
       failedRequests: current.errors,
+      details,
       sentence: service + ': ' + details.join(', ') + '.',
     });
   }

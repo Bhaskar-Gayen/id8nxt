@@ -13,10 +13,10 @@ export function Sparkline({
 }) {
   const values = rows.map((r) => r[metric]).filter((v) => v !== null);
   const peak = Math.max(0, ...values) || 1;
-  const start = Date.parse(range.from),
-    span = Math.max(1, Date.parse(range.to) - start);
-  const width = large ? 460 : 100,
-    height = large ? 74 : 30;
+  const start = Date.parse(range.from);
+  const span = Math.max(1, Date.parse(range.to) - start);
+  const width = large ? 460 : 100;
+  const height = large ? 74 : 30;
   let previous: number | undefined;
   const points = rows.flatMap((row) => {
     const value = row[metric];

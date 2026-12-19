@@ -14,7 +14,7 @@ export function AttentionPanel({ report }: { report: UsageReport }) {
               <strong className="text-xl">{f.service}</strong>
               <span className="badge severe">{f.severity}</span>
             </div>
-            <p>{f.sentence.slice(f.service.length + 2)}</p>
+            <p>{f.details.join(', ')}</p>
             <p className="text-sm">
               {formatCount(f.failedRequests)} failed requests in the current
               window

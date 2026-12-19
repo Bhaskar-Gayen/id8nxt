@@ -1,34 +1,6 @@
 import type { Comparison } from '../api/usage.types';
-import {
-  formatPercent,
-  formatMs,
-  formatUsd,
-  formatChange,
-} from '../lib/format';
-export const metrics = [
-  {
-    key: 'errorRate',
-    title: 'Error rate',
-    format: formatPercent,
-    coverage: 'observations',
-  },
-  {
-    key: 'p95Ms',
-    title: 'p95 latency',
-    format: formatMs,
-    coverage: 'p95Observations',
-  },
-  {
-    key: 'costUsd',
-    title: 'Spend',
-    format: formatUsd,
-    coverage: 'costObservations',
-  },
-] as const;
-export function ChangeText({ ratio }: { ratio: number | null }) {
-  const change = formatChange(ratio);
-  return <span className={'change ' + change.direction}>{change.text}</span>;
-}
+import { metrics } from '../lib/metrics';
+import { ChangeText } from './ChangeText';
 export function HeadlineTiles({ headline }: { headline: Comparison }) {
   const { current, baseline, changes } = headline;
   return (
@@ -37,6 +9,9 @@ export function HeadlineTiles({ headline }: { headline: Comparison }) {
         {metrics.map(({ key, title, format, coverage }) => (
           <article key={key}>
             <h3>{title}</h3>
+            {key === 'p95Ms' && (
+              <small>request-weighted average of service p95</small>
+            )}
             <p className="figure">{format(current[key])}</p>
             <p>
               <ChangeText ratio={changes[key].ratio} /> vs prior 7 days

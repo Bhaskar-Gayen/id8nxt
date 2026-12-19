@@ -1,7 +1,9 @@
 import type { UsageReport, Service } from '../api/usage.types';
 import { formatCount } from '../lib/format';
 import { Sparkline } from './Sparkline';
-import { metrics, ChangeText } from './HeadlineTiles';
+import { metrics } from '../lib/metrics';
+import { ChangeText } from './ChangeText';
+
 export function ServiceTable({
   report,
   onSelect,

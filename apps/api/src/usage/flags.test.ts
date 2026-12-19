@@ -14,6 +14,10 @@ it('flags only search and retains six baseline days for web-gateway', () => {
   const summaries = summarizeServices(rows, range);
   const flags = detectFlags(summaries);
   expect(flags).toHaveLength(1);
+  expect(flags[0].details).toEqual([
+    'error rate 0.84% → 2.70% (3.2×)',
+    'p95 336 → 1,105 ms (3.3×)',
+  ]);
   expect(flags[0]).toMatchObject({ service: 'search', severity: 'critical' });
   const search = summaries.find((s) => s.service === 'search');
   expect(search?.baseline.dates).toEqual({

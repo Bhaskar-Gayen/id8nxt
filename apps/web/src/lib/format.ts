@@ -1,3 +1,4 @@
+const NEUTRAL_BAND = 0.1;
 type Value = number | null;
 const count = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const percent = new Intl.NumberFormat('en-US', {
@@ -24,7 +25,12 @@ export function formatUsd(v: Value) {
 export function formatChange(ratio: Value) {
   if (ratio === null) return { text: '—', direction: 'neutral' } as const;
   const rounded = Number(ratio.toFixed(2));
-  const direction = rounded > 1 ? 'up' : rounded < 1 ? 'down' : 'neutral';
+  const direction =
+    ratio > 1 + NEUTRAL_BAND
+      ? 'up'
+      : ratio < 1 - NEUTRAL_BAND
+        ? 'down'
+        : 'neutral';
   return {
     text:
       (direction === 'up' ? '▲ ' : direction === 'down' ? '▼ ' : '≈ ') +
