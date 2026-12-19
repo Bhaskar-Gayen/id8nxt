@@ -16,7 +16,7 @@ export function assessWindow({
   baseline,
   changes,
 }: Comparison): WindowAssessment {
-  if (Math.min(current.validDays, baseline.validDays) < MIN_VALID_DAYS)
+  if (Math.min(current.observations, baseline.observations) < MIN_VALID_DAYS)
     return {
       status: 'insufficient_data',
       errors: false,
@@ -26,8 +26,8 @@ export function assessWindow({
     (changes.errorRate.ratio ?? 0) >= ERROR_RATE_RATIO &&
     (changes.errorRate.delta ?? 0) * 100 >= ERROR_RATE_MIN_DELTA_PP;
   const latency =
-    Math.min(current.p95Days, baseline.p95Days) >= MIN_VALID_DAYS &&
-    (changes.p95Ms.ratio ?? 0) >= P95_RATIO;
+    Math.min(current.p95Observations, baseline.p95Observations) >=
+      MIN_VALID_DAYS && (changes.p95Ms.ratio ?? 0) >= P95_RATIO;
   return {
     status: errors || latency ? 'flagged' : 'normal',
     errors,

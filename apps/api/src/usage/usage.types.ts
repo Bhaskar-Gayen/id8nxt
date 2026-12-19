@@ -54,9 +54,10 @@ export interface WindowMetrics {
   errorRate: number | null;
   p95Ms: number | null;
   costUsd: number | null;
-  validDays: number;
-  p95Days: number;
-  costDays: number;
+  observations: number;
+  expectedObservations: number;
+  p95Observations: number;
+  costObservations: number;
 }
 
 export interface Change {

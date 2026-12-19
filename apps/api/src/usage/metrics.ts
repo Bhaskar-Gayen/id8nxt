@@ -11,10 +11,11 @@ import type {
 export function windowMetrics(
   rows: readonly UsageRow[],
   dates: DateRange,
+  serviceCount = 1,
 ): WindowMetrics {
-  const days = new Set<string>();
-  const latencyDays = new Set<string>();
-  const spendDays = new Set<string>();
+  let observations = 0;
+  let p95Observations = 0;
+  let costObservations = 0;
   let requests = 0;
   let errors = 0;
   let weightedLatency = 0;
@@ -22,16 +23,16 @@ export function windowMetrics(
   let spend = 0;
   for (const row of rows) {
     if (row.date < dates.from || row.date > dates.to) continue;
-    days.add(row.date);
+    observations++;
     requests += row.requests;
     errors += row.errors;
     if (row.p95Ms !== null) {
-      latencyDays.add(row.date);
+      p95Observations++;
       weightedLatency += row.p95Ms * row.requests;
       latencyRequests += row.requests;
     }
     if (row.costUsd !== null) {
-      spendDays.add(row.date);
+      costObservations++;
       spend += row.costUsd;
     }
   }
@@ -41,10 +42,13 @@ export function windowMetrics(
     errors,
     errorRate: requests ? errors / requests : null,
     p95Ms: latencyRequests ? weightedLatency / latencyRequests : null,
-    costUsd: spendDays.size ? spend : null,
-    validDays: days.size,
-    p95Days: latencyDays.size,
-    costDays: spendDays.size,
+    costUsd: costObservations ? spend : null,
+    observations,
+    p95Observations,
+    costObservations,
+    expectedObservations:
+      serviceCount *
+      (1 + (Date.parse(dates.to) - Date.parse(dates.from)) / 86_400_000),
   };
 }
 
@@ -57,14 +61,19 @@ function change(current: number | null, baseline: number | null): Change {
 export function compareWindows(
   rows: readonly UsageRow[],
   range: DateRange,
+  serviceCount = 1,
 ): Comparison {
   const weekStart = shiftDate(range.to, 1 - WINDOW_DAYS);
   const from = range.from > weekStart ? range.from : weekStart;
-  const current = windowMetrics(rows, { from, to: range.to });
-  const baseline = windowMetrics(rows, {
-    from: shiftDate(from, -WINDOW_DAYS),
-    to: shiftDate(from, -1),
-  });
+  const current = windowMetrics(rows, { from, to: range.to }, serviceCount);
+  const baseline = windowMetrics(
+    rows,
+    {
+      from: shiftDate(from, -WINDOW_DAYS),
+      to: shiftDate(from, -1),
+    },
+    serviceCount,
+  );
   return {
     current,
     baseline,

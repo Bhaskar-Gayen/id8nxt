@@ -48,7 +48,11 @@ export function buildUsageReport(
   return {
     query,
     available: { ...available, services: [...CANONICAL_SERVICES] },
-    headline: compareWindows(scope, query),
+    headline: compareWindows(
+      scope,
+      query,
+      query.service ? 1 : CANONICAL_SERVICES.length,
+    ),
     services,
     flags: detectFlags(services),
     daily: scope

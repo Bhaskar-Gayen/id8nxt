@@ -29,7 +29,7 @@ it('flags only search and retains six baseline days for web-gateway', () => {
   expect(search?.baseline.p95Ms).toBeCloseTo(336, 0);
   expect(search?.current.p95Ms).toBeCloseTo(1105, 0);
   expect(
-    summaries.find((s) => s.service === 'web-gateway')?.baseline.validDays,
+    summaries.find((s) => s.service === 'web-gateway')?.baseline.observations,
   ).toBe(6);
 });
 
@@ -37,7 +37,7 @@ it('reports insufficient data for a four-day window', () => {
   const summaries = summarizeServices(rows, { ...range, from: '2026-10-27' }, [
     'search',
   ]);
-  expect(summaries[0].current.validDays).toBe(4);
+  expect(summaries[0].current.observations).toBe(4);
   expect(summaries[0].status).toBe('insufficient_data');
   expect(detectFlags(summaries)).toEqual([]);
 });

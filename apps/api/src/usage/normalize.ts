@@ -2,26 +2,6 @@ import { CANONICAL_SERVICES } from './usage.constants';
 import { isIsoDate, shiftDate } from './dates';
 import type { RawUsageRow, UsageRow, DataIssue } from './usage.types';
 
-function requiredFieldError(raw: RawUsageRow): keyof RawUsageRow | null {
-  if (!isIsoDate(raw.date)) return 'date';
-  if (typeof raw.service !== 'string') return 'service';
-  if (typeof raw.region !== 'string' || !raw.region.trim()) return 'region';
-  if (
-    typeof raw.requests !== 'number' ||
-    !Number.isSafeInteger(raw.requests) ||
-    raw.requests <= 0
-  )
-    return 'requests';
-  if (
-    typeof raw.errors !== 'number' ||
-    !Number.isSafeInteger(raw.errors) ||
-    raw.errors < 0 ||
-    raw.errors > raw.requests
-  )
-    return 'errors';
-  return null;
-}
-
 type ValidRawRow = RawUsageRow & {
   date: string;
   service: string;
@@ -30,11 +10,39 @@ type ValidRawRow = RawUsageRow & {
   errors: number;
 };
 
-function isValidRawRow(
+function validateRawRow(
   raw: RawUsageRow,
-  failingField = requiredFieldError(raw),
-): raw is ValidRawRow {
-  return failingField === null;
+):
+  | { ok: true; row: ValidRawRow }
+  | { ok: false; field: keyof RawUsageRow | 'row' } {
+  if (!isIsoDate(raw.date)) return { ok: false, field: 'date' };
+  if (typeof raw.service !== 'string') return { ok: false, field: 'service' };
+  if (typeof raw.region !== 'string' || !raw.region.trim())
+    return { ok: false, field: 'region' };
+  if (
+    typeof raw.requests !== 'number' ||
+    !Number.isSafeInteger(raw.requests) ||
+    raw.requests <= 0
+  )
+    return { ok: false, field: 'requests' };
+  if (
+    typeof raw.errors !== 'number' ||
+    !Number.isSafeInteger(raw.errors) ||
+    raw.errors < 0 ||
+    raw.errors > raw.requests
+  )
+    return { ok: false, field: 'errors' };
+  return {
+    ok: true,
+    row: {
+      ...raw,
+      date: raw.date,
+      service: raw.service,
+      region: raw.region,
+      requests: raw.requests,
+      errors: raw.errors,
+    },
+  };
 }
 
 function readRow(
@@ -43,19 +51,19 @@ function readRow(
 ): { row: UsageRow; name: string } | undefined {
   const raw: RawUsageRow =
     typeof value === 'object' && value !== null ? value : {};
-  const field = requiredFieldError(raw);
-  if (!isValidRawRow(raw, field)) {
+  const result = validateRawRow(raw);
+  if (!result.ok) {
     issues.push({
       date: typeof raw.date === 'string' ? raw.date : null,
       service: typeof raw.service === 'string' ? raw.service : null,
-      field: field ?? 'row',
+      field: result.field,
       kind: 'invalid_row',
       action: 'excluded',
       reason: 'Required field is missing or invalid.',
     });
     return;
   }
-  const { date, service: name } = raw;
+  const { date, service: name, region, requests, errors } = result.row;
   const service = CANONICAL_SERVICES.find(
     (s) => s === name.trim().toLowerCase(),
   );
@@ -85,9 +93,9 @@ function readRow(
   const row: UsageRow = {
     date,
     service,
-    region: raw.region,
-    requests: raw.requests,
-    errors: raw.errors,
+    region,
+    requests,
+    errors,
     p95Ms,
     costUsd,
   };

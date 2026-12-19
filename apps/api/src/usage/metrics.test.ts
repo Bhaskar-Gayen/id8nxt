@@ -31,9 +31,9 @@ it('weights by requests and reports missing metric coverage independently', () =
     errorRate: 20 / 1100,
     p95Ms: 380,
     costUsd: 5,
-    validDays: 3,
-    p95Days: 2,
-    costDays: 2,
+    observations: 3,
+    p95Observations: 2,
+    costObservations: 2,
   });
   expect(windowMetrics([rows[2]], dates)).toMatchObject({
     p95Ms: null,
@@ -46,6 +46,6 @@ it('uses earlier observations for baseline and leaves unavailable changes null',
     from: '2026-10-02',
     to: '2026-10-02',
   });
-  expect(result.baseline.validDays).toBe(1);
+  expect(result.baseline.observations).toBe(1);
   expect(result.changes.errorRate).toEqual({ delta: null, ratio: null });
 });

@@ -36,5 +36,15 @@ it('retains previous-week baseline for a selected week', () => {
     service: 'search',
   });
   expect(report.headline.current.errorRate).toBeCloseTo(0.02695, 5);
-  expect(report.headline.baseline.validDays).toBe(7);
+  expect(report.headline.baseline.observations).toBe(7);
+});
+
+it('reports partial all-service spend coverage', () => {
+  const { current } = buildUsageReport(rows, issues, {
+    service: null,
+    from: '2026-10-03',
+    to: '2026-10-09',
+  }).headline;
+  expect(current.expectedObservations).toBe(56);
+  expect(current.costObservations).toBe(current.expectedObservations - 1);
 });
