@@ -2,6 +2,8 @@
 
 A morning dashboard for an operations lead monitoring eight services. Open it to see which service needs investigation, how many requests failed, and whether latency and spend changed. Filters and dates are shareable through the URL.
 
+**Live:** https://ops-dashboard-t0qs.onrender.com (Render free tier, so the first load may take ~30 s if the instance has been idle).
+
 ## Run it
 
 Requires Node 20.19+ (tested on Node 24) and pnpm via `corepack enable`.
@@ -51,15 +53,23 @@ apps/web/src/components/           Filters, metrics, trends and data notes
 
 ## Tests
 
-`pnpm test` checks the six real snapshot issues, malformed and conflicting records, weighting and coverage, alert rules, invalid queries, report assembly and display formatting. `pnpm verify` also verifies the frozen dependency install and both production builds.
+`pnpm test` checks the six real snapshot issues, malformed and conflicting records, weighting and coverage, alert rules, invalid queries, report assembly, display formatting and the API retry rule. `pnpm verify` also verifies the frozen dependency install and both production builds.
 
 ## How I used Codex
 
-TODO(author): fill in
+I chose the stack and broke the assignment into milestones: plan, scaffold, data normalization with tests, API, dashboard, production build and README. I ran Codex through an instruction file one milestone at a time. It did the step, reported what it ran, and stopped for review before the next one. I used Claude as the reviewer: it checked each step's code and tests and drafted the next instruction, which I approved.
+
+What I pushed back on or threw away:
+
+- Codex's first plan used totals and averages. I switched to week-over-week error rate, p95 and spend, because single days are noisy (traffic dips at weekends).
+- It dropped the valid payments-api row for Oct 19 along with the mislabelled `Payments-API` row. Only the mislabelled row is now excluded.
+- Its alert compared Oct 30 with an already-degraded week, which understated the search problem.
+- Review also removed a hard-coded special case for one row, fixed conflicting rows being counted twice, fixed coverage counted in dates instead of service-days, and replaced a `pnpm ci` script that pnpm does not support.
+- The startup retry fix (`apps/web/src/api/retry.ts`) was written with Claude rather than Codex.
 
 ## What I'd change with more time
 
-TODO(author): fill in
+Make the alert thresholds configurable and push alerts (Slack or email) instead of relying on someone opening the page. I would also compute true p95 from latency histograms, because averaging per-service p95 values is only an approximation.
 
 ## Known limitations
 
