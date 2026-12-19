@@ -6,6 +6,7 @@ import { resolve, join } from 'node:path';
 export async function serveDashboard(
   app: NestFastifyApplication,
 ): Promise<void> {
+  if (process.env.NODE_ENV !== 'production') return;
   const root = resolve(
     process.env.WEB_DIST ?? resolve(__dirname, '../../web/dist'),
   );

@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "node --watch -r ts-node/register src/main.ts",
-    "start": "node dist/main.js",
+    "start": "NODE_ENV=production node dist/main.js",
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

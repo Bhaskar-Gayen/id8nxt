@@ -6,11 +6,10 @@ A morning dashboard for an operations lead monitoring eight services. Open it to
 
 Requires Node 20.19+ (tested on Node 24) and pnpm via `corepack enable`.
 
-```sh
-pnpm install && pnpm dev
-```
+- Development: run `pnpm install && pnpm dev` and open http://localhost:5173. The API listens on port 3000.
+- Production (macOS/Linux): run `pnpm build && pnpm start` and open http://localhost:3000 for the dashboard and API.
 
-Open http://localhost:5173. Run `pnpm test` for both apps. For production, run `pnpm build && pnpm start` and open http://localhost:3000. The API reads the root snapshot once at startup. Optional environment variables are `DATA_PATH`, `WEB_DIST`, `PORT` (3000) and `HOST` (0.0.0.0; use 127.0.0.1 for local-only access).
+Run `pnpm test` for both apps. The API reads the root snapshot once at startup. Optional environment variables are `DATA_PATH`, `WEB_DIST`, `PORT` (3000) and `HOST` (0.0.0.0; use 127.0.0.1 for local-only access).
 
 ## What you'll see
 
